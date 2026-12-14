@@ -416,12 +416,12 @@ body[data-version="white"] .logo-main {
 .side-h { margin: .2em 0 0; font-family: Silkscreen, monospace; font-size: .75em; color: #f8d030; }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: .3em; }
 .screen .fact {
-  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: .6em;
+  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .8em;
   padding: .4em .7em; border-radius: .4em; background: linear-gradient(#5c6672, #3f4750); border: .12em solid #10141a;
   text-shadow: .08em .08em 0 rgba(0, 0, 0, .5);
 }
 .screen .fact:hover, .screen .fact:focus-visible { background: linear-gradient(#80e8fa, #2a9ece); }
-.fl { font-family: Silkscreen, monospace; font-size: .62em; color: #f8d030; }
+.fl { font-family: Silkscreen, monospace; font-size: .62em; color: #f8d030; white-space: nowrap; }
 .fact:hover .fl, .fact:focus-visible .fl { color: #0b4660; text-shadow: none; }
 .fv { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fv.unk { opacity: .55; letter-spacing: .1em; }

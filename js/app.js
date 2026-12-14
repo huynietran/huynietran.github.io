@@ -77,6 +77,16 @@
     timers.push(id);
     return { skip() { if (id) finish(); }, stop() { clearInterval(id); id = null; }, get busy() { return !!id; } };
   }
+  /* fun fact values stay on one line: shrink a long one just enough to fit its box */
+  function fitFacts() {
+    $$(".fv", screen).forEach(v => {
+      v.style.fontSize = "";
+      if (v.scrollWidth > v.clientWidth + 1) v.style.fontSize = Math.max(0.6, v.clientWidth / v.scrollWidth * 0.98) + "em";
+    });
+  }
+  let fitTimer = 0;
+  addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitFacts, 80); });
+
   function dialog(box, lines, onEnd) {
     const txt = $(".dtext", box), nx = $(".dnext", box);
     let k = 0, t = null, end = onEnd;
@@ -541,6 +551,7 @@
       ${bottomBar("◀ ▶ flip card · ENTER next")}</section>`;
     const card = $(".tcard", screen);
     const flip = () => { card.classList.toggle("flipped"); beep("move"); };
+    fitFacts(); document.fonts && document.fonts.ready.then(fitFacts);
     const tail = () => d.say(["Tip: flip the card to see badges, or pick a fun fact."], null);
     const d = dialog($(".tr-dlg", screen), D.about.length ? D.about : ["..."], tail);
     $(".flip", screen).addEventListener("click", flip);
