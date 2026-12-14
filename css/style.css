@@ -96,7 +96,7 @@ body[data-version="white"] { background: radial-gradient(circle at 50% 35%, #fff
   border: .16em solid #5a6270; box-shadow: inset 0 0 0 .14em #fff, inset 0 0 0 .28em #c4ccd6;
   padding: .75em 1.1em; line-height: 1.4; text-shadow: .07em .07em 0 var(--shade);
 }
-.dialog p, .bag-desc p { margin: 0; }
+.dialog p, .bag-desc p { margin: 0; overflow-wrap: anywhere; }
 .dialog { cursor: pointer; }
 .dnext { position: absolute; right: .9em; bottom: .3em; color: #e03838; font-size: .8em; text-shadow: none; animation: bob .7s steps(2) infinite; }
 @keyframes bob { 50% { transform: translateY(.2em); } }
@@ -427,7 +427,7 @@ body[data-version="white"] .logo-main {
 .fv.unk { opacity: .55; letter-spacing: .1em; }
 .mail { margin: 0; font-size: .8em; color: #c8d4de; overflow-wrap: anywhere; }
 .tr-left { display: flex; flex-direction: column; gap: .9em; min-height: 0; }
-.tr-dlg { flex: 1; min-height: 4.5em; }
+.tr-dlg { flex: 1 0 auto; min-height: 4.5em; } /* grows to fit its text, never squeezed shorter */
 
 /* ---------- 7. SAVE ---------- */
 .save-body { display: flex; flex-direction: column; justify-content: space-between; gap: 1em; padding: 1.2em; }
