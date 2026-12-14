@@ -81,11 +81,18 @@
   function fitFacts() {
     $$(".fv", screen).forEach(v => {
       v.style.fontSize = "";
-      if (v.scrollWidth > v.clientWidth + 1) v.style.fontSize = Math.max(0.6, v.clientWidth / v.scrollWidth * 0.98) + "em";
+      let size = 1;
+      // shrink step by step until the whole value fits (never below 60%)
+      for (let n = 0; n < 6 && v.scrollWidth > v.clientWidth && size > 0.6; n++) {
+        size = Math.max(0.6, size * Math.min(0.97, v.clientWidth / v.scrollWidth));
+        v.style.fontSize = size + "em";
+      }
     });
   }
-  let fitTimer = 0;
-  addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitFacts, 80); });
+  // refit whenever the fun fact boxes change width (window resize, layout change)
+  const fitObs = "ResizeObserver" in window ? new ResizeObserver(() => fitFacts()) : null;
+  function watchFacts() { const l = $(".facts", screen); if (fitObs && l) { fitObs.disconnect(); fitObs.observe(l); } }
+  addEventListener("resize", () => setTimeout(fitFacts, 80));
 
   function dialog(box, lines, onEnd) {
     const txt = $(".dtext", box), nx = $(".dnext", box);
@@ -551,7 +558,7 @@
       ${bottomBar("◀ ▶ flip card · ENTER next")}</section>`;
     const card = $(".tcard", screen);
     const flip = () => { card.classList.toggle("flipped"); beep("move"); };
-    fitFacts(); document.fonts && document.fonts.ready.then(fitFacts);
+    fitFacts(); watchFacts(); document.fonts && document.fonts.ready.then(fitFacts);
     const tail = () => d.say(["Tip: flip the card to see badges, or pick a fun fact."], null);
     const d = dialog($(".tr-dlg", screen), D.about.length ? D.about : ["..."], tail);
     $(".flip", screen).addEventListener("click", flip);
