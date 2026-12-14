@@ -663,6 +663,6 @@
   };
 
   /* boot */
-  document.title = `${D.name} · ${D.major} portfolio`;
+  document.title = `${D.titleTop || D.fullName + "'s"} ${D.titleMain || "Portfolio"}`; // same words as the title screen
   show(ROUTES[location.hash.slice(1)] || "landing");
 })();
