@@ -72,7 +72,6 @@
     let n = 0, id = null;
     const finish = () => { clearInterval(id); id = null; el.textContent = text; done && done(); };
     el.textContent = "";
-    if (reduce) { finish(); return { skip() {}, get busy() { return false; } }; }
     id = setInterval(() => { n += 1; el.textContent = text.slice(0, n); if (n >= text.length) finish(); }, ms);
     timers.push(id);
     return { skip() { if (id) finish(); }, stop() { clearInterval(id); id = null; }, get busy() { return !!id; } };

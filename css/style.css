@@ -491,8 +491,9 @@ body[data-version="white"] .logo-main {
   .orow { grid-template-columns: 1fr; gap: .4em; }
   .tcard { font-size: .82em; }
 }
+/* "Reduce motion" on the device: stop only the big screen-wide movement; small sprite bobs, blinking and the card flip stay */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .land-floor, .title-view::before { animation: none !important; }
 }
 
 /* fan-site disclaimer on the title card */
@@ -507,9 +508,6 @@ body[data-version="white"] .logo-main {
 @keyframes idle-sm { 50% { transform: translateY(-.16em); } }
 .stage > .px, .tc-av > .px, .bag-art > .px { animation: idle 1.8s ease-in-out infinite; }
 .cont-av .px, .dico .px { animation: idle-sm 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .stage > .px, .tc-av > .px, .bag-art > .px, .cont-av .px, .dico .px, .slot-ico .px, .hero-partner { animation: none !important; }
-}
 @media (max-width: 680px) {
   /* phones: a bit taller card, labels sit above values so long text fits */
   .tcard { aspect-ratio: 1.65; }
@@ -520,3 +518,8 @@ body[data-version="white"] .logo-main {
   .tc-rows div { grid-template-columns: minmax(0, 1fr); padding: .15em .45em; }
   .tc-rows dt { font-size: .55em; }
 }
+
+/* ---------- phones: taps respond at once ---------- */
+.screen { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.screen button, .screen a, .screen .dialog, .screen .tcard, .land-view { cursor: pointer; }
+.screen .dialog, .screen .tcard, .land-view { -webkit-user-select: none; user-select: none; }

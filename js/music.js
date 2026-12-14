@@ -118,15 +118,41 @@
   function stop() { if (timer) clearInterval(timer); timer = null; }
 
   // Browsers only allow sound after the visitor interacts with the page.
-  const unlock = () => {
-    if (unlocked) return;
-    unlocked = true; start();
-    removeEventListener("pointerdown", unlock); removeEventListener("keydown", unlock);
+  // Phones only count the END of a tap (touchend / pointerup / click), not the touch itself,
+  // and iPhones can drop sound again after switching apps, so every gesture re-checks.
+  let silentEl = null;
+  function silentWav() { // 0.25 s of 8-bit silence
+    const n = 2000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+    const str = (o, t) => [...t].forEach((ch, i) => b[o + i] = ch.charCodeAt(0));
+    str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true); b.fill(128, 44);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  function iosPlayback() {
+    // Play through the iPhone silent switch, like a game would.
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older Safari */ }
+    if (!navigator.audioSession && !silentEl) {
+      // Older iPhones: a silent looping <audio> puts the page in "playback" mode.
+      try {
+        silentEl = new Audio(silentWav()); silentEl.loop = true; silentEl.setAttribute("playsinline", "");
+        const p = silentEl.play(); if (p && p.catch) p.catch(() => { silentEl = null; });
+      } catch (e) { silentEl = null; }
+    }
+  }
+  const gesture = () => {
+    iosPlayback();
+    let c; try { c = ctx(); } catch (e) { return; }
+    if (c.state !== "running") { const r = c.resume(); if (r && r.catch) r.catch(() => {}); }
+    // a tiny silent sound inside the tap fully wakes audio on iOS
+    try { const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0); } catch (e) { /* ignore */ }
+    if (!unlocked) { unlocked = true; start(); }
   };
-  addEventListener("pointerdown", unlock); addEventListener("keydown", unlock);
+  ["pointerup", "touchend", "click", "keydown"].forEach(ev => addEventListener(ev, gesture, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => {
     if (!ac) return;
-    if (document.hidden) ac.suspend(); else if (enabled) ac.resume();
+    if (document.hidden) { ac.suspend(); if (silentEl) silentEl.pause(); }
+    else if (enabled) { const r = ac.resume(); if (r && r.catch) r.catch(() => {}); if (silentEl) silentEl.play().catch(() => {}); }
   });
 
   window.Music = {
