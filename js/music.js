@@ -66,6 +66,8 @@
       out = ac.createGain(); out.gain.value = 0.32; out.connect(ac.destination);
       noise = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
       const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // iPhones often wake audio a moment AFTER the tap; when it really starts, line the song up again
+      ac.onstatechange = () => { if (ac.state === "running") reanchor(); };
     }
     if (ac.state === "suspended") ac.resume();
     return ac;
@@ -97,8 +99,11 @@
     s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + d + 0.01);
   }
 
+  function reanchor() { if (timer && ac) next = ac.currentTime + 0.06; }
   function schedule() {
+    if (!ac || ac.state !== "running") return;
     const tr = TRACKS[current], dur = 60 / tr.bpm / 2, n = tr.lead.length;
+    if (next < ac.currentTime - 0.25) next = ac.currentTime + 0.06; // fell behind (tab paused, audio woke late)
     while (next < ac.currentTime + 0.15) {
       const L = tr.lead[step], H = tr.harm[step], B = tr.bass[step], K = tr.drum[step];
       if (L && L.f) tone("square", L.f, next, L.len * dur * 0.95, 0.1);
@@ -129,9 +134,10 @@
     v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true); b.fill(128, 44);
     return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
   }
+  let sessionSet = false;
   function iosPlayback() {
-    // Play through the iPhone silent switch, like a game would.
-    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older Safari */ }
+    // Play through the iPhone silent switch, like a game would. Set it once, before any sound exists.
+    if (!sessionSet) { sessionSet = true; try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* older Safari */ } }
     if (!navigator.audioSession && !silentEl) {
       // Older iPhones: a silent looping <audio> puts the page in "playback" mode.
       try {
@@ -140,15 +146,20 @@
       } catch (e) { silentEl = null; }
     }
   }
-  const gesture = () => {
+  const gesture = e => {
+    if (e.type === "keydown" && (e.repeat || e.key === "Escape")) return;
     iosPlayback();
-    let c; try { c = ctx(); } catch (e) { return; }
-    if (c.state !== "running") { const r = c.resume(); if (r && r.catch) r.catch(() => {}); }
+    let c; try { c = ctx(); } catch (err) { return; }
+    if (c.state !== "running") {
+      const r = c.resume();
+      if (r && r.then) r.then(() => { if (enabled && unlocked && current && !timer) start(); else reanchor(); }, () => {});
+    }
     // a tiny silent sound inside the tap fully wakes audio on iOS
     try { const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0); } catch (e) { /* ignore */ }
     if (!unlocked) { unlocked = true; start(); }
   };
-  ["pointerup", "touchend", "click", "keydown"].forEach(ev => addEventListener(ev, gesture, { capture: true, passive: true }));
+  // touchend / mouseup / click / keydown are what every browser (iPhone included) accepts as "the visitor allowed sound"
+  ["touchend", "mouseup", "click", "keydown"].forEach(ev => addEventListener(ev, gesture, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => {
     if (!ac) return;
     if (document.hidden) { ac.suspend(); if (silentEl) silentEl.pause(); }

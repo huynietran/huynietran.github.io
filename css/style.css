@@ -26,7 +26,7 @@ body[data-version="white"] { background: radial-gradient(circle at 50% 35%, #fff
   background: #000;
 }
 .fade { position: absolute; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; transition: opacity .17s steps(4); }
-.fade.on { opacity: 1; }
+.fade.on { opacity: 1; pointer-events: auto; } /* swallow taps while the screen changes */
 .fade.flash { background: #fff; transition-duration: .35s; }
 
 /* ---------- resets ---------- */
