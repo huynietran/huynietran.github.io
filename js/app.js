@@ -75,12 +75,12 @@
     if (reduce) { finish(); return { skip() {}, get busy() { return false; } }; }
     id = setInterval(() => { n += 1; el.textContent = text.slice(0, n); if (n >= text.length) finish(); }, ms);
     timers.push(id);
-    return { skip() { if (id) finish(); }, get busy() { return !!id; } };
+    return { skip() { if (id) finish(); }, stop() { clearInterval(id); id = null; }, get busy() { return !!id; } };
   }
   function dialog(box, lines, onEnd) {
     const txt = $(".dtext", box), nx = $(".dnext", box);
     let k = 0, t = null, end = onEnd;
-    const line = () => { nx.hidden = true; t = typer(txt, lines[k], () => { nx.hidden = k >= lines.length - 1 && !end; }); };
+    const line = () => { if (t) t.stop(); nx.hidden = true; t = typer(txt, lines[k], () => { nx.hidden = k >= lines.length - 1 && !end; }); };
     const advance = () => {
       if (t && t.busy) { t.skip(); return true; }
       if (k < lines.length - 1) { k++; beep("text"); line(); return true; }

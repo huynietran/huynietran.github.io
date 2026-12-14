@@ -51,17 +51,17 @@ window.TRAINER = {
   //   Example: say: ["Bun bo hue is my go-to comfort food!", "Extra lime, always."]
   funFacts: [
     { label: "Favorite artist", value: "Beabadoobee",
-      say: [""] },
+      say: ["My favorite album from her is Beatopia! I had the absolute pleasure of going to her concert in 2024, and it's genuinely in my top 5 experiences of all time..."] },
     { label: "Favorite food", value: "bun bo hue",
-      say: [""] },
+      say: ["As a Viet bun bo hue is better than pho by a million miles."] },
     { label: "Favorite show", value: "Naruto",
-      say: [""] },
+      say: ["Naruto unironically changed my life and he's genuinely my role model, please watch it."] },
     { label: "Favorite game", value: "Pokemon Legends: Arceus",
-      say: [""] },
+      say: ["Gen 4 is so peak."] },
     { label: "Favorite Pokémon", value: "Fuecoco",
-      say: [""] },
+      say: ["I adore stupid looking Pokémon, very close seconds include Goomy and Rowlet."] },
     { label: "Hobby", value: "drawing",
-      say: [""] }
+      say: ["I've always loved art growing up, and even though I don't have time for it nowadays, I try to surround myself with it!"] }
   ],
   // Achievements / awards — shown as badges (up to 8).
   // shape: star | shield | diamond | hex | circle | drop | bolt | leaf
