@@ -45,13 +45,23 @@ window.TRAINER = {
   ],
   // Fun facts on the Trainer page. Fill in each value; empty ones show "???".
   // Add, remove or rename rows freely.
+  // say: what the dialogue box says when that fact is clicked.
+  //   Each "..." in the list is one line; the visitor clicks (or presses Enter) for the next one.
+  //   Write one line or several. Leave it empty [] to just show "Favorite food: bun bo hue".
+  //   Example: say: ["Bun bo hue is my go-to comfort food!", "Extra lime, always."]
   funFacts: [
-    { label: "Favorite artist", value: "Beabadoobee" },
-    { label: "Favorite food", value: "bun bo hue" },
-    { label: "Favorite show", value: "Naruto" },
-    { label: "Favorite game", value: "Pokemon Legends: Arceus" },
-    { label: "Favorite Pokémon", value: "Fuecoco" },
-    { label: "Hobby", value: "drawing" }
+    { label: "Favorite artist", value: "Beabadoobee",
+      say: [""] },
+    { label: "Favorite food", value: "bun bo hue",
+      say: [""] },
+    { label: "Favorite show", value: "Naruto",
+      say: [""] },
+    { label: "Favorite game", value: "Pokemon Legends: Arceus",
+      say: [""] },
+    { label: "Favorite Pokémon", value: "Fuecoco",
+      say: [""] },
+    { label: "Hobby", value: "drawing",
+      say: [""] }
   ],
   // Achievements / awards — shown as badges (up to 8).
   // shape: star | shield | diamond | hex | circle | drop | bolt | leaf

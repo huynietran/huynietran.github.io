@@ -546,7 +546,12 @@
     $(".flip", screen).addEventListener("click", flip);
     card.addEventListener("click", e => { if (!e.target.closest(".badge")) flip(); });
     $$(".badge[data-k]", screen).forEach(b => b.addEventListener("click", () => { const x = D.badges[+b.dataset.k]; beep("ok"); d.say([`${x.name}: ${x.desc}`], null); }));
-    $$(".fact", screen).forEach(b => b.addEventListener("click", () => { const x = D.funFacts[+b.dataset.k]; beep("ok"); d.say([x.value ? `${x.label}: ${x.value}` : `${x.label}: ??? That one's still a secret!`], null); }));
+    $$(".fact", screen).forEach(b => b.addEventListener("click", () => {
+      const x = D.funFacts[+b.dataset.k]; beep("ok");
+      // each fact's own dialogue (one or more lines); falls back to "Label: value"
+      const own = [].concat(x.say || []).map(l => String(l).trim()).filter(Boolean);
+      d.say(own.length ? own : [x.value ? `${x.label}: ${x.value}` : `${x.label}: ??? That one's still a secret!`], null);
+    }));
     return {
       noFocus: true, ownOk: false,
       key(k) {
